@@ -1,0 +1,164 @@
+{
+  "rows": 300000,
+  "defect_rate": 0.045083333333333336,
+  "train/val/test": [
+    180000,
+    59996,
+    60004
+  ],
+  "test_base_rate": 0.04453036464235718,
+  "rate_by_line_%": {
+    "1": 2.81,
+    "2": 7.39,
+    "3": 4.2,
+    "4": 3.77
+  },
+  "rate_by_product_%": {
+    "Complex": 8.84,
+    "Premium": 4.75,
+    "Standard": 2.82
+  },
+  "test_metrics": [
+    {
+      "model": "logistic",
+      "PR_AUC": 0.097,
+      "ROC_AUC": 0.678,
+      "Brier": 0.0416,
+      "recall_top10pct": 0.264,
+      "precision_top10pct": 0.118
+    },
+    {
+      "model": "gboost",
+      "PR_AUC": 0.1,
+      "ROC_AUC": 0.682,
+      "Brier": 0.0415,
+      "recall_top10pct": 0.272,
+      "precision_top10pct": 0.121
+    },
+    {
+      "model": "phase1_rule",
+      "PR_AUC": 0.063,
+      "ROC_AUC": 0.606,
+      "Brier": null,
+      "recall_top10pct": 0.196,
+      "precision_top10pct": 0.088
+    }
+  ],
+  "lift_vs_random_top10pct": {
+    "logistic": 2.64,
+    "gboost": 2.72,
+    "phase1_rule": 1.96
+  },
+  "always_pass_accuracy": 0.9555,
+  "threshold": {
+    "score_cutoff": 0.1133,
+    "flagged_share_%": 3.76,
+    "defects_caught_in_flagged": 344,
+    "precision_%": 15.3,
+    "net_value_INR_per_month_at_100k": 46936,
+    "defects_prevented_per_month_at_100k": 130,
+    "ASSUMPTIONS": "check cost INR 100, 40% of flagged defects prevented"
+  },
+  "sensitivity": [
+    {
+      "prevent_rate": 0.2,
+      "check_cost_INR": 50,
+      "flagged_share_pct": 3.8,
+      "defects_prevented_per_month": 65,
+      "net_value_INR_per_month": 23468
+    },
+    {
+      "prevent_rate": 0.2,
+      "check_cost_INR": 100,
+      "flagged_share_pct": 0.5,
+      "defects_prevented_per_month": 13,
+      "net_value_INR_per_month": -4061
+    },
+    {
+      "prevent_rate": 0.2,
+      "check_cost_INR": 200,
+      "flagged_share_pct": 0.5,
+      "defects_prevented_per_month": 13,
+      "net_value_INR_per_month": -33809
+    },
+    {
+      "prevent_rate": 0.4,
+      "check_cost_INR": 50,
+      "flagged_share_pct": 15.8,
+      "defects_prevented_per_month": 383,
+      "net_value_INR_per_month": 318634
+    },
+    {
+      "prevent_rate": 0.4,
+      "check_cost_INR": 100,
+      "flagged_share_pct": 3.8,
+      "defects_prevented_per_month": 130,
+      "net_value_INR_per_month": 46936
+    },
+    {
+      "prevent_rate": 0.4,
+      "check_cost_INR": 200,
+      "flagged_share_pct": 0.5,
+      "defects_prevented_per_month": 26,
+      "net_value_INR_per_month": -8122
+    },
+    {
+      "prevent_rate": 0.6,
+      "check_cost_INR": 50,
+      "flagged_share_pct": 46.7,
+      "defects_prevented_per_month": 1079,
+      "net_value_INR_per_month": 835589
+    },
+    {
+      "prevent_rate": 0.6,
+      "check_cost_INR": 100,
+      "flagged_share_pct": 11.6,
+      "defects_prevented_per_month": 457,
+      "net_value_INR_per_month": 256305
+    },
+    {
+      "prevent_rate": 0.6,
+      "check_cost_INR": 200,
+      "flagged_share_pct": 1.4,
+      "defects_prevented_per_month": 91,
+      "net_value_INR_per_month": 26254
+    }
+  ],
+  "calibration_deciles": {
+    "pred": [
+      0.017,
+      0.0223,
+      0.0262,
+      0.0298,
+      0.0337,
+      0.0387,
+      0.0463,
+      0.0563,
+      0.0694,
+      0.1154
+    ],
+    "obs": [
+      0.0163,
+      0.022,
+      0.0215,
+      0.0275,
+      0.0283,
+      0.0357,
+      0.0478,
+      0.0497,
+      0.0755,
+      0.121
+    ]
+  },
+  "importance": {
+    "product": 0.0326,
+    "vibration": 0.0259,
+    "temperature": 0.014,
+    "machine": 0.0114,
+    "line": 0.0092,
+    "pressure": 0.0032,
+    "supplier": 0.0024,
+    "shift": 0.0008
+  },
+  "LEAKAGE_DEMO_ROC_AUC_with_defect_type": 1.0
+}

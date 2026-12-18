@@ -1,0 +1,4 @@
+model,PR_AUC,ROC_AUC,Brier,recall_top10pct,precision_top10pct
+logistic,0.097,0.678,0.0416,0.264,0.118
+gboost,0.1,0.682,0.0415,0.272,0.121
+phase1_rule,0.063,0.606,,0.196,0.088

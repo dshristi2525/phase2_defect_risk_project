@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defect risk score demo</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#14213d;--mut:#5b6475;--line:#ddd6c8;--acc:#c2410c;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--bar:#2563eb;--neg:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1624;--card:#18223a;--ink:#eef1f7;--mut:#a3adc2;--line:#2c3a5a;--acc:#fb923c;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--bar:#60a5fa;--neg:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+.ban{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--mut);margin-bottom:16px}
+.ban b{color:var(--bad)}
+h1{font-size:26px;margin:0 0 2px}h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+select,input[type=range]{width:100%}select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.val{float:right;color:var(--ink);font-weight:600}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pre button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.pre button:hover{border-color:var(--acc)}
+.big{font-size:56px;font-weight:700;line-height:1}.band{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px;color:#fff;margin-left:8px;vertical-align:middle}
+.meter{height:12px;border-radius:6px;background:var(--line);margin:14px 0 4px;position:relative;overflow:hidden}.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .2s}
+.sc{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.k{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-top:10px}.k span:nth-child(odd){color:var(--mut)}
+.c{display:grid;grid-template-columns:170px 1fr 54px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.tr{position:relative;height:14px}.tr:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
+.tr i{position:absolute;top:0;height:14px;border-radius:3px}
+.n{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.m{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.m{grid-template-columns:repeat(2,1fr)}}
+.m div{background:var(--bg);border-radius:8px;padding:10px}.m b{display:block;font-size:22px}.m span{font-size:12px;color:var(--mut)}
+small{color:var(--mut)}
+</style></head><body><div class="wrap">
+<div class="ban"><b>Sample model, simulated data.</b> Trained on 240,000 simulated units generated to match the case tables (line volumes and rates, product mix and rates, temperature and vibration). No real unit-level data was provided. It shows how the Phase 2 risk score would work, not what the real factory would give.</div>
+<h1>Phase 2 defect risk score</h1><p class="sub" style="margin-bottom:4px"><small id="mode">Scoring in the browser (offline mode)</small></p><p class="sub">Enter a unit's conditions before final inspection. The model returns its chance of failing inspection and which factors push it up or down.</p>
+<div class="grid">
+<div class="card"><h2>Unit conditions</h2>
+<div class="pre"><button data-p="typ1">Line 1, Standard</button><button data-p="l2">Line 2, Complex, hot</button><button data-p="l3">Line 3, Premium</button><button data-p="best">Line 2, Complex, in window</button></div>
+<div class="row2"><div><label for="product">Product</label><select id="product"></select></div><div><label for="line">Line</label><select id="line"></select></div>
+<div><label for="supplier">Supplier</label><select id="supplier"></select></div><div><label for="shift">Shift</label><select id="shift"></select></div></div>
+<label for="temperature">Temperature (&deg;C) <span class="val" id="vt"></span></label><input type="range" id="temperature" step="0.1">
+<label for="vibration">Vibration <span class="val" id="vv"></span></label><input type="range" id="vibration" step="0.05">
+<label for="pressure">Pressure <span class="val" id="vp"></span></label><input type="range" id="pressure" step="0.05">
+</div>
+<div class="card"><h2>Risk score</h2>
+<div><span class="big" id="risk">-</span><span class="band" id="band"></span></div>
+<div class="meter"><i id="mbar"></i></div><div class="sc"><span>0%</span><span>average unit <span id="avg"></span></span><span>25%+</span></div>
+<div class="k"><span>Compared with average</span><b id="mult"></b><span>Phase 1 rule says</span><b id="rule"></b><span>Review suggestion</span><b id="act"></b></div>
+</div></div>
+<div class="card" style="margin-top:16px"><h2>Why this score</h2><small>Effect of each input on the score compared with an average unit (log-odds). Right (blue) raises risk, left (green) lowers it.</small><div id="contrib" style="margin-top:8px"></div><p style="margin:10px 0 0"><small>Note: Line 2 can show a <b>negative</b> bar. Once product, temperature and vibration are in the model, Line 2 itself adds no extra risk in this sample. Its high defect rate is explained by what it runs and how it runs, which is why Line 2 alone is not proven to be the root cause.</small></p></div>
+<div class="card" style="margin-top:16px"><h2>How well the sample model works (simulated test month)</h2>
+<div class="m"><div><b id="p1"></b><span>defects caught in the riskiest 10% of units</span></div><div><b id="p2"></b><span>better than random review</span></div><div><b id="p3"></b><span>PR-AUC (rare-event measure)</span></div><div><b id="p4"></b><span>ROC-AUC</span></div></div>
+<p style="margin:10px 0 0"><small>Logistic regression using only information known before inspection (product, line, supplier, shift, temperature, vibration, pressure). Tested on the latest month, not a random split. The defect type is deliberately excluded because it is only known after the failure.</small></p></div>
+</div>
+<script>
+/*MODEL_START*/const M={"intercept": -1.3645271449936465, "coef": {"product": {"Complex": -0.022161511996413946, "Premium": -0.4030931766659514, "Standard": -0.931699331533237}, "line": {"1": 0.24241970409711078, "2": -1.4216589984048558, "3": -0.16956178733610602, "4": -0.008152938551773162}, "supplier": {"A": -0.5054234699401865, "B": -0.26452642098242246, "C": -0.5870041292730269}, "shift": {"Day": -0.5036577663524452, "Evening": -0.48636277159020214, "Night": -0.36693348225271627}, "temperature": 0.41050495539717285, "vibration": 0.42526361172819943, "pressure": 0.006165097003796704}, "cmean": {"product": -0.6179256348539569, "line": -0.3269260692384038, "supplier": -0.4634192668989493, "shift": -0.4523372802781339}, "mu": {"temperature": 75.63563986733023, "vibration": 3.7532158676504137, "pressure": 4.999179261829256}, "sd": {"temperature": 4.372083589761307, "vibration": 0.9158693847746331, "pressure": 0.40067489064443146}, "levels": {"product": ["Complex", "Premium", "Standard"], "line": ["1", "2", "3", "4"], "supplier": ["A", "B", "C"], "shift": ["Day", "Evening", "Night"]}, "base_rate": 0.04522158702645044, "perf": {"roc": 0.677, "pr": 0.094, "cap10": 0.255, "lift": 2.55, "n_train": 239996, "n_test": 60004, "test_rate": 0.0445}, "ranges": {"temperature": [67.4, 86.1], "vibration": [2.0, 6.0], "pressure": [4.1, 5.9]}, "defaults": {"product": "Complex", "line": "2", "supplier": "B", "shift": "Day", "temperature": 81.0, "vibration": 4.8, "pressure": 5.0}};/*MODEL_END*/
+const $=id=>document.getElementById(id), pct=x=>(x*100).toFixed(1)+"%";
+const CATS=["product","line","supplier","shift"],NUMS=["temperature","vibration","pressure"];
+const lab={product:"Product",line:"Line",supplier:"Supplier",shift:"Shift",temperature:"Temperature",vibration:"Vibration",pressure:"Pressure"};
+CATS.forEach(c=>{$(c).innerHTML=M.levels[c].map(l=>`<option value="${l}">${c=="line"?"Line "+l:l}</option>`).join("")});
+NUMS.forEach(n=>{const r=M.ranges[n];$(n).min=r[0];$(n).max=r[1]});
+const sig=z=>1/(1+Math.exp(-z));
+function get(){const o={};CATS.forEach(c=>o[c]=$(c).value);NUMS.forEach(n=>o[n]=parseFloat($(n).value));return o}
+function score(o){let z=M.intercept;const cs=[];
+ CATS.forEach(c=>{z+=M.coef[c][o[c]];cs.push([lab[c]+" = "+(c=="line"?"Line "+o[c]:o[c]),M.coef[c][o[c]]-M.cmean[c]])});
+ NUMS.forEach(n=>{const v=M.coef[n]*(o[n]-M.mu[n])/M.sd[n];z+=v;cs.push([lab[n]+" = "+o[n].toFixed(n=="temperature"?1:2),v])});
+ return {p:sig(z),cs}}
+let API=false,tok=0;
+async function predict(o){
+ if(API){try{const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});if(r.ok)return await r.json()}catch(e){}}
+ return score(o)}
+async function render(){const o=get(),my=++tok;const {p,cs}=await predict(o);if(my!==tok)return;
+ $("vt").textContent=o.temperature.toFixed(1);$("vv").textContent=o.vibration.toFixed(2);$("vp").textContent=o.pressure.toFixed(2);
+ $("risk").textContent=pct(p);$("avg").textContent=pct(M.base_rate);$("mult").textContent=(p/M.base_rate).toFixed(1)+"x";
+ const hi=p>=2.5*M.base_rate,mid=p>=M.base_rate,b=$("band");
+ b.textContent=hi?"High":mid?"Elevated":"Low";b.style.background=hi?"var(--bad)":mid?"var(--warn)":"var(--ok)";
+ $("mbar").style.width=Math.min(100,p/0.25*100)+"%";$("mbar").style.background=hi?"var(--bad)":mid?"var(--warn)":"var(--ok)";
+ const rule=o.product=="Complex"&&(o.temperature>75||o.vibration>3.6);$("rule").textContent=rule?"Flag":"No flag";
+ $("act").textContent=hi?"Pre-check this unit / correct settings":mid?"Watch; review if it persists":"Normal process";
+ cs.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));const mx=Math.max(0.3,...cs.map(x=>Math.abs(x[1])));
+ $("contrib").innerHTML=cs.map(([n,v])=>{const w=Math.abs(v)/mx*50;const st=v>=0?`left:50%;width:${w}%;background:var(--bar)`:`left:${50-w}%;width:${w}%;background:var(--neg)`;
+  return `<div class="c"><span>${n}</span><div class="tr"><i style="${st}"></i></div><span class="n">${v>=0?"+":""}${v.toFixed(2)}</span></div>`}).join("")}
+const P={typ1:{product:"Standard",line:"1",supplier:"A",shift:"Day",temperature:72,vibration:3.1,pressure:5},
+ l2:{product:"Complex",line:"2",supplier:"B",shift:"Night",temperature:84,vibration:5.2,pressure:5},
+ l3:{product:"Premium",line:"3",supplier:"A",shift:"Evening",temperature:76,vibration:3.7,pressure:4.8},
+ best:{product:"Complex",line:"2",supplier:"B",shift:"Day",temperature:74,vibration:3.5,pressure:5}};
+function setv(o){Object.entries(o).forEach(([k,v])=>$(k).value=v);render()}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setv(P[b.dataset.p]));
+document.querySelectorAll("select,input").forEach(e=>e.addEventListener("input",render));
+$("p1").textContent=Math.round(M.perf.cap10*100)+"%";$("p2").textContent=M.perf.lift+"x";$("p3").textContent=M.perf.pr;$("p4").textContent=M.perf.roc;
+setv(M.defaults);
+if(location.protocol.startsWith('http')){fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.status==='ok'){API=true;$('mode').textContent='Scoring on the backend API (Flask, /api/predict)';render()}}).catch(()=>{})}
+</script></body></html>
